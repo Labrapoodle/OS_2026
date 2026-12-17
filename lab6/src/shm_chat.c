@@ -281,6 +281,71 @@ int shm_chat_send(shm_chat_handle_t *handle, chat_role_t sender, const char *tex
     return 0;
 }
 
+static int try_pop_message(shm_chat_handle_t *handle, chat_ring_t *ring, chat_message_t *out_msg, bool *stopped)
+{
+    if (lock_mutex(&handle->state->mutex) != 0) {
+        return -1;
+    }
+
+    if (ring->count > 0U) {
+        *out_msg = ring->messages[ring->head];
+        ring->head = (ring->head + 1U) % SHM_CHAT_QUEUE_CAP;
+        ring->count -= 1U;
+        if (unlock_mutex(&handle->state->mutex) != 0) {
+            return -1;
+        }
+        return 1;
+    }
+
+    *stopped = handle->state->stop_requested;
+    if (unlock_mutex(&handle->state->mutex) != 0) {
+        return -1;
+    }
+    return 0;
+}
+
+static int wait_for_semaphore(sem_t *wait_sem, int timeout_ms, bool *should_retry)
+{
+    *should_retry = false;
+
+    if (timeout_ms < 0) {
+        if (sem_wait(wait_sem) != 0) {
+            if (errno == EINTR) {
+                *should_retry = true;
+                return 0;
+            }
+            return -1;
+        }
+        return 1;
+    }
+
+    if (timeout_ms == 0) {
+        if (sem_trywait(wait_sem) != 0) {
+            if (errno == EAGAIN || errno == EINTR) {
+                return 0;
+            }
+            return -1;
+        }
+        return 1;
+    }
+
+    struct timespec deadline;
+    if (compute_deadline(timeout_ms, &deadline) != 0) {
+        return -1;
+    }
+    if (sem_timedwait(wait_sem, &deadline) != 0) {
+        if (errno == ETIMEDOUT) {
+            return 0;
+        }
+        if (errno == EINTR) {
+            *should_retry = true;
+            return 0;
+        }
+        return -1;
+    }
+    return 1;
+}
+
 int shm_chat_recv(shm_chat_handle_t *handle, chat_role_t receiver, chat_message_t *out_msg, int timeout_ms)
 {
     if (handle == NULL || handle->state == NULL || out_msg == NULL) {
@@ -295,57 +360,25 @@ int shm_chat_recv(shm_chat_handle_t *handle, chat_role_t receiver, chat_message_
     }
 
     while (true) {
-        if (lock_mutex(&handle->state->mutex) != 0) {
-            return -1;
+        bool stopped = false;
+        int pop_rc = try_pop_message(handle, ring, out_msg, &stopped);
+        if (pop_rc != 0) {
+            return pop_rc;
         }
-
-        if (ring->count > 0U) {
-            *out_msg = ring->messages[ring->head];
-            ring->head = (ring->head + 1U) % SHM_CHAT_QUEUE_CAP;
-            ring->count -= 1U;
-            if (unlock_mutex(&handle->state->mutex) != 0) {
-                return -1;
-            }
-            return 1;
-        }
-
-        bool stopped = handle->state->stop_requested;
-        if (unlock_mutex(&handle->state->mutex) != 0) {
-            return -1;
-        }
-
         if (stopped) {
             return 0;
         }
 
-        if (timeout_ms < 0) {
-            if (sem_wait(wait_sem) != 0) {
-                if (errno == EINTR) {
-                    continue;
-                }
-                return -1;
-            }
-        } else if (timeout_ms == 0) {
-            if (sem_trywait(wait_sem) != 0) {
-                if (errno == EAGAIN || errno == EINTR) {
-                    return 0;
-                }
-                return -1;
-            }
-        } else {
-            struct timespec deadline;
-            if (compute_deadline(timeout_ms, &deadline) != 0) {
-                return -1;
-            }
-            if (sem_timedwait(wait_sem, &deadline) != 0) {
-                if (errno == ETIMEDOUT) {
-                    return 0;
-                }
-                if (errno == EINTR) {
-                    continue;
-                }
-                return -1;
-            }
+        bool should_retry = false;
+        int wait_rc = wait_for_semaphore(wait_sem, timeout_ms, &should_retry);
+        if (wait_rc < 0) {
+            return -1;
+        }
+        if (should_retry) {
+            continue;
+        }
+        if (wait_rc == 0 && timeout_ms >= 0) {
+            return 0;
         }
     }
 }
