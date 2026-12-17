@@ -1,0 +1,52 @@
+image: gcc:13
+
+stages:
+  - build
+  - lint
+  - test
+
+
+.build:
+  stage: build
+  script:
+    - cd "$LAB_DIR"
+    - make build
+  artifacts:
+    paths:
+      - "$LAB_DIR/build/"
+    expire_in: 1 day
+
+.lint:
+  stage: lint
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq cppcheck clang-tidy
+  script:
+    - cd "$LAB_DIR"
+    - make lint
+
+.test:
+  stage: test
+  script:
+    - cd "$LAB_DIR"
+    - make test
+
+
+.lab5:
+  variables:
+    LAB_DIR: lab5
+  rules:
+    - changes:
+        - lab5/**/*
+        - .gitlab-ci.yml
+
+lab5:build:
+  extends: [.build, .lab5]
+
+lab5:lint:
+  extends: [.lint, .lab5]
+
+lab5:test:
+  extends: [.test, .lab5]
+
+
