@@ -79,7 +79,7 @@ static void test_fork_ipc_exchange(void)
     TEST_ASSERT(pid >= 0);
 
     if (pid == 0) {
-        (void)shm_chat_close(&parent_h);
+
         shm_chat_handle_t child_h;
         if (shm_chat_open(&child_h, name) != 0) {
             _exit(2);
@@ -88,7 +88,7 @@ static void test_fork_ipc_exchange(void)
         chat_message_t incoming;
         int rc = shm_chat_recv(&child_h, CHAT_ROLE_CHILD, &incoming, 2000);
         if (rc != 1 || strcmp(incoming.text, "From parent via shm") != 0) {
-            (void)shm_chat_close(&child_h);
+            fprintf(stderr, "child err at 3: errno=%d (%s)\n", errno, strerror(errno));
             _exit(3);
         }
 
@@ -104,7 +104,11 @@ static void test_fork_ipc_exchange(void)
     TEST_ASSERT(shm_chat_send(&parent_h, CHAT_ROLE_PARENT, "From parent via shm") == 0);
 
     chat_message_t reply;
-    TEST_ASSERT(shm_chat_recv(&parent_h, CHAT_ROLE_PARENT, &reply, 2000) == 1);
+    int recv_rc = shm_chat_recv(&parent_h, CHAT_ROLE_PARENT, &reply, 2000);
+    if (recv_rc != 1) {
+        fprintf(stderr, "parent recv_rc=%d, errno=%d (%s)\n", recv_rc, errno, strerror(errno));
+        TEST_ASSERT(recv_rc == 1);
+    }
     TEST_ASSERT(strcmp(reply.text, "Reply from child") == 0);
 
     int status = 0;

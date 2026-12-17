@@ -1,4 +1,4 @@
-#include "../src/chat_session.h"
+#include "chat_session.h"
 #include "shm_chat.h"
 #include "test_support.h"
 
