@@ -15,7 +15,8 @@
  * @param out_ts Указатель на заполняемую структуру timespec.
  * @return 0 при успехе, -1 при ошибке clock_gettime.
  */
-static int compute_deadline(int timeout_ms, struct timespec *out_ts) {
+static int compute_deadline(int timeout_ms, struct timespec *out_ts)
+{
     if (out_ts == NULL || timeout_ms <= 0) {
         errno = EINVAL;
         return -1;
@@ -39,7 +40,8 @@ static int compute_deadline(int timeout_ms, struct timespec *out_ts) {
  * @param mutex Указатель на семафор-мьютекс.
  * @return 0 при успехе, -1 при ошибке.
  */
-static int lock_mutex(sem_t *mutex) {
+static int lock_mutex(sem_t *mutex)
+{
     while (true) {
         if (sem_wait(mutex) == 0) {
             return 0;
@@ -55,7 +57,8 @@ static int lock_mutex(sem_t *mutex) {
  * @param mutex Указатель на семафор-мьютекс.
  * @return 0 при успехе, -1 при ошибке.
  */
-static int unlock_mutex(sem_t *mutex) {
+static int unlock_mutex(sem_t *mutex)
+{
     if (sem_post(mutex) != 0) {
         return -1;
     }
@@ -70,8 +73,8 @@ static int unlock_mutex(sem_t *mutex) {
  * @param out_sem Указатель на семафор уведомления получателя.
  * @return 0 при успехе, -1 при некорректной роли.
  */
-static int select_outgoing_channel(shm_chat_state_t *state, chat_role_t sender,
-                                   chat_ring_t **out_ring, sem_t **out_sem) {
+static int select_outgoing_channel(shm_chat_state_t *state, chat_role_t sender, chat_ring_t **out_ring, sem_t **out_sem)
+{
     if (state == NULL || out_ring == NULL || out_sem == NULL) {
         errno = EINVAL;
         return -1;
@@ -98,8 +101,9 @@ static int select_outgoing_channel(shm_chat_state_t *state, chat_role_t sender,
  * @param out_sem Указатель на семафор ожидания.
  * @return 0 при успехе, -1 при некорректной роли.
  */
-static int select_incoming_channel(shm_chat_state_t *state, chat_role_t receiver,
-                                   chat_ring_t **out_ring, sem_t **out_sem) {
+static int select_incoming_channel(shm_chat_state_t *state, chat_role_t receiver, chat_ring_t **out_ring,
+                                   sem_t **out_sem)
+{
     if (state == NULL || out_ring == NULL || out_sem == NULL) {
         errno = EINVAL;
         return -1;
@@ -123,7 +127,8 @@ static int select_incoming_channel(shm_chat_state_t *state, chat_role_t receiver
  * @param name Имя сегмента.
  * @return true, если имя допустимо, иначе false.
  */
-static bool is_valid_shm_name(const char *name) {
+static bool is_valid_shm_name(const char *name)
+{
     if (name == NULL || name[0] != '/' || name[1] == '\0') {
         return false;
     }
@@ -131,7 +136,8 @@ static bool is_valid_shm_name(const char *name) {
     return len < SHM_CHAT_NAME_MAX;
 }
 
-int shm_chat_create(shm_chat_handle_t *handle, const char *name) {
+int shm_chat_create(shm_chat_handle_t *handle, const char *name)
+{
     if (handle == NULL || !is_valid_shm_name(name)) {
         errno = EINVAL;
         return -1;
@@ -169,8 +175,7 @@ int shm_chat_create(shm_chat_handle_t *handle, const char *name) {
     shm_chat_state_t *state = (shm_chat_state_t *)addr;
     memset(state, 0, sizeof(*state));
 
-    if (sem_init(&state->mutex, 1, 1U) != 0 ||
-        sem_init(&state->parent_to_child_sem, 1, 0U) != 0 ||
+    if (sem_init(&state->mutex, 1, 1U) != 0 || sem_init(&state->parent_to_child_sem, 1, 0U) != 0 ||
         sem_init(&state->child_to_parent_sem, 1, 0U) != 0) {
         int saved_errno = errno;
         (void)sem_destroy(&state->mutex);
@@ -189,7 +194,8 @@ int shm_chat_create(shm_chat_handle_t *handle, const char *name) {
     return 0;
 }
 
-int shm_chat_open(shm_chat_handle_t *handle, const char *name) {
+int shm_chat_open(shm_chat_handle_t *handle, const char *name)
+{
     if (handle == NULL || !is_valid_shm_name(name)) {
         errno = EINVAL;
         return -1;
@@ -218,7 +224,8 @@ int shm_chat_open(shm_chat_handle_t *handle, const char *name) {
     return 0;
 }
 
-int shm_chat_send(shm_chat_handle_t *handle, chat_role_t sender, const char *text) {
+int shm_chat_send(shm_chat_handle_t *handle, chat_role_t sender, const char *text)
+{
     if (handle == NULL || handle->state == NULL || text == NULL) {
         errno = EINVAL;
         return -1;
@@ -274,8 +281,8 @@ int shm_chat_send(shm_chat_handle_t *handle, chat_role_t sender, const char *tex
     return 0;
 }
 
-int shm_chat_recv(shm_chat_handle_t *handle, chat_role_t receiver, chat_message_t *out_msg,
-                  int timeout_ms) {
+int shm_chat_recv(shm_chat_handle_t *handle, chat_role_t receiver, chat_message_t *out_msg, int timeout_ms)
+{
     if (handle == NULL || handle->state == NULL || out_msg == NULL) {
         errno = EINVAL;
         return -1;
@@ -343,7 +350,8 @@ int shm_chat_recv(shm_chat_handle_t *handle, chat_role_t receiver, chat_message_
     }
 }
 
-int shm_chat_request_stop(shm_chat_handle_t *handle) {
+int shm_chat_request_stop(shm_chat_handle_t *handle)
+{
     if (handle == NULL || handle->state == NULL) {
         errno = EINVAL;
         return -1;
@@ -363,7 +371,8 @@ int shm_chat_request_stop(shm_chat_handle_t *handle) {
     return 0;
 }
 
-int shm_chat_is_stopped(shm_chat_handle_t *handle, bool *out_stopped) {
+int shm_chat_is_stopped(shm_chat_handle_t *handle, bool *out_stopped)
+{
     if (handle == NULL || handle->state == NULL || out_stopped == NULL) {
         errno = EINVAL;
         return -1;
@@ -375,7 +384,8 @@ int shm_chat_is_stopped(shm_chat_handle_t *handle, bool *out_stopped) {
     return unlock_mutex(&handle->state->mutex);
 }
 
-int shm_chat_close(shm_chat_handle_t *handle) {
+int shm_chat_close(shm_chat_handle_t *handle)
+{
     if (handle == NULL) {
         errno = EINVAL;
         return -1;

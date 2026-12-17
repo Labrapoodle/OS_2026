@@ -3,7 +3,8 @@
 #include <errno.h>
 #include <string.h>
 
-const char *chat_role_label(chat_role_t role) {
+const char *chat_role_label(chat_role_t role)
+{
     if (role == CHAT_ROLE_PARENT) {
         return "PARENT";
     }
@@ -13,7 +14,8 @@ const char *chat_role_label(chat_role_t role) {
     return "UNKNOWN";
 }
 
-int chat_format_message(const chat_message_t *msg, char *buf, size_t buf_size) {
+int chat_format_message(const chat_message_t *msg, char *buf, size_t buf_size)
+{
     if (msg == NULL || buf == NULL || buf_size == 0U) {
         errno = EINVAL;
         return -1;
@@ -28,8 +30,8 @@ int chat_format_message(const chat_message_t *msg, char *buf, size_t buf_size) {
     return 0;
 }
 
-input_action_t chat_handle_input_line(shm_chat_handle_t *handle, chat_role_t sender,
-                                      const char *raw_line) {
+input_action_t chat_handle_input_line(shm_chat_handle_t *handle, chat_role_t sender, const char *raw_line)
+{
     if (handle == NULL || raw_line == NULL) {
         errno = EINVAL;
         return INPUT_ACTION_ERROR;
@@ -64,7 +66,8 @@ input_action_t chat_handle_input_line(shm_chat_handle_t *handle, chat_role_t sen
     return INPUT_ACTION_CONTINUE;
 }
 
-int chat_receive_loop(shm_chat_handle_t *handle, chat_role_t receiver, FILE *out_stream) {
+int chat_receive_loop(shm_chat_handle_t *handle, chat_role_t receiver, FILE *out_stream)
+{
     if (handle == NULL || out_stream == NULL) {
         errno = EINVAL;
         return -1;

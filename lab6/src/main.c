@@ -27,7 +27,8 @@ static shm_chat_handle_t *g_active_handle = NULL;
  * @brief Обработчик сигналов завершения для корректного пробуждения ожидающих процессов.
  * @param signum Номер полученного сигнала.
  */
-static void handle_signal(int signum) {
+static void handle_signal(int signum)
+{
     (void)signum;
     if (g_active_handle != NULL) {
         (void)shm_chat_request_stop(g_active_handle);
@@ -39,7 +40,8 @@ static void handle_signal(int signum) {
  * @param arg Указатель на структуру receiver_args_t.
  * @return NULL после завершения цикла приёма.
  */
-static void *receiver_thread_entry(void *arg) {
+static void *receiver_thread_entry(void *arg)
+{
     receiver_args_t *ctx = (receiver_args_t *)arg;
     if (ctx == NULL || ctx->handle == NULL) {
         return NULL;
@@ -56,8 +58,8 @@ static void *receiver_thread_entry(void *arg) {
  * @param out_payload Указатель на начало текста сообщения внутри line.
  * @return true, если строку следует обработать, false для пустой строки.
  */
-static bool parse_role_prefix(chat_role_t default_role, char *line, chat_role_t *out_role,
-                             char **out_payload) {
+static bool parse_role_prefix(chat_role_t default_role, char *line, chat_role_t *out_role, char **out_payload)
+{
     size_t len = strlen(line);
     while (len > 0U && (line[len - 1U] == '\n' || line[len - 1U] == '\r')) {
         line[len - 1U] = '\0';
@@ -89,7 +91,8 @@ static bool parse_role_prefix(chat_role_t default_role, char *line, chat_role_t 
  * @param my_role Роль текущего процесса.
  * @return 0 при штальном завершении, 1 при ошибке.
  */
-static int run_terminal_chat(shm_chat_handle_t *handle, chat_role_t my_role) {
+static int run_terminal_chat(shm_chat_handle_t *handle, chat_role_t my_role)
+{
     receiver_args_t rx_args = {
         .handle = handle,
         .receiver = my_role,
@@ -136,8 +139,7 @@ static int run_terminal_chat(shm_chat_handle_t *handle, chat_role_t my_role) {
             if (errno == ENOSPC) {
                 fprintf(stderr, "Очередь сообщений переполнена, повторите попытку.\n");
             } else if (errno == EMSGSIZE) {
-                fprintf(stderr, "Сообщение слишком длинное (макс. %u символов).\n",
-                        SHM_CHAT_MSG_MAX);
+                fprintf(stderr, "Сообщение слишком длинное (макс. %u символов).\n", SHM_CHAT_MSG_MAX);
             } else if (errno != EPIPE) {
                 perror("chat_handle_input_line");
                 exit_code = 1;
@@ -156,7 +158,8 @@ static int run_terminal_chat(shm_chat_handle_t *handle, chat_role_t my_role) {
  * @param argv Массив аргументов командной строки.
  * @return Код возврата процесса (0 при успехе).
  */
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
     const char *shm_name = DEFAULT_SHM_NAME;
     if (argc > 2) {
         fprintf(stderr, "Использование: %s [/имя_shm]\n", argv[0]);

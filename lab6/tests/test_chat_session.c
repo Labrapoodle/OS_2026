@@ -4,7 +4,8 @@
 
 #include <string.h>
 
-static void test_formatting_and_commands(void) {
+static void test_formatting_and_commands(void)
+{
     const char *name = "/os_lab6_test_session";
     shm_chat_handle_t h;
     TEST_ASSERT(shm_chat_create(&h, name) == 0);
@@ -30,7 +31,8 @@ static void test_formatting_and_commands(void) {
     TEST_ASSERT(shm_chat_close(&h) == 0);
 }
 
-int main(void) {
+int main(void)
+{
     test_formatting_and_commands();
     printf("All chat_session tests passed.\n");
     return 0;

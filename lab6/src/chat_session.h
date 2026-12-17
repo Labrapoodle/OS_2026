@@ -35,8 +35,7 @@ int chat_format_message(const chat_message_t *msg, char *buf, size_t buf_size);
  * @param raw_line Строка ввода (может содержать завершающий '\n').
  * @return Статус обработки строки (INPUT_ACTION_CONTINUE, INPUT_ACTION_QUIT, INPUT_ACTION_ERROR).
  */
-input_action_t chat_handle_input_line(shm_chat_handle_t *handle, chat_role_t sender,
-                                      const char *raw_line);
+input_action_t chat_handle_input_line(shm_chat_handle_t *handle, chat_role_t sender, const char *raw_line);
 
 /**
  * @brief Выполняет цикл приёма входящих сообщений для заданной роли и печатает их в поток.

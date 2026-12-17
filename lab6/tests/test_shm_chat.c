@@ -6,7 +6,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-static void test_create_send_recv_both_directions(void) {
+static void test_create_send_recv_both_directions(void)
+{
     const char *name = "/os_lab6_test_dir";
     shm_chat_handle_t h;
     TEST_ASSERT(shm_chat_create(&h, name) == 0);
@@ -29,7 +30,8 @@ static void test_create_send_recv_both_directions(void) {
     TEST_ASSERT(shm_chat_close(&h) == 0);
 }
 
-static void test_edge_cases_and_errors(void) {
+static void test_edge_cases_and_errors(void)
+{
     const char *name = "/os_lab6_test_err";
     shm_chat_handle_t h;
 
@@ -67,7 +69,8 @@ static void test_edge_cases_and_errors(void) {
     TEST_ASSERT(shm_chat_close(&h) == 0);
 }
 
-static void test_fork_ipc_exchange(void) {
+static void test_fork_ipc_exchange(void)
+{
     const char *name = "/os_lab6_test_fork";
     shm_chat_handle_t parent_h;
     TEST_ASSERT(shm_chat_create(&parent_h, name) == 0);
@@ -111,7 +114,8 @@ static void test_fork_ipc_exchange(void) {
     TEST_ASSERT(shm_chat_close(&parent_h) == 0);
 }
 
-int main(void) {
+int main(void)
+{
     test_create_send_recv_both_directions();
     test_edge_cases_and_errors();
     test_fork_ipc_exchange();
