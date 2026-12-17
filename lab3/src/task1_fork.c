@@ -10,7 +10,7 @@
  * @param arg Не используется.
  * @return CHILD_EXIT_CODE.
  */
-static int child_task(void *arg)
+static int child_task(const void *arg)
 {
     (void)arg;
     print_process_ids("child");

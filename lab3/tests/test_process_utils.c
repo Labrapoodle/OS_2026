@@ -5,21 +5,21 @@
 #include "test_support.h"
 
 /** @brief Задача потомка: завершается с кодом 7. @return 7. */
-static int return_seven_task(void *arg)
+static int return_seven_task(const void *arg)
 {
     (void)arg;
     return 7;
 }
 
 /** @brief Задача потомка: завершается успешно. @return 0. */
-static int return_zero_task(void *arg)
+static int return_zero_task(const void *arg)
 {
     (void)arg;
     return 0;
 }
 
 /** @brief Задача потомка: убивает себя сигналом SIGKILL. @return 0 (недостижимо). */
-static int kill_self_task(void *arg)
+static int kill_self_task(const void *arg)
 {
     (void)arg;
     raise(SIGKILL);
@@ -56,11 +56,10 @@ static int test_invalid_arguments_are_rejected(void)
 /** @brief Проверяет агрегирование результатов в wait_for_children. @return 0 при успехе. */
 static int test_wait_for_children_aggregates_results(void)
 {
-    pid_t all_ok[2] = {spawn_child(return_zero_task, NULL), spawn_child(return_zero_task, NULL)};
+    const pid_t all_ok[2] = {spawn_child(return_zero_task, NULL), spawn_child(return_zero_task, NULL)};
     CHECK(wait_for_children(all_ok, 2) == 0);
 
-    pid_t one_failed[2] = {spawn_child(return_zero_task, NULL),
-                           spawn_child(return_seven_task, NULL)};
+    const pid_t one_failed[2] = {spawn_child(return_zero_task, NULL), spawn_child(return_seven_task, NULL)};
     CHECK(wait_for_children(one_failed, 2) == 1);
     return 0;
 }

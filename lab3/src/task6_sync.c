@@ -48,8 +48,7 @@ int main(void)
             fprintf(stderr, "failed to run threads\n");
             return EXIT_FAILURE;
         }
-        printf("%-18s actual: %ld, time: %.3f s\n", variants[i].name, actual,
-               elapsed_seconds(&start, &end));
+        printf("%-18s actual: %ld, time: %.3f s\n", variants[i].name, actual, elapsed_seconds(&start, &end));
     }
     return EXIT_SUCCESS;
 }

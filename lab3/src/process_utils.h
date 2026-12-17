@@ -8,7 +8,7 @@
 #define SIGNAL_EXIT_CODE_BASE 128
 
 /** Тип функции, которую выполняет дочерний процесс. Возвращает код завершения. */
-typedef int (*child_task_fn)(void *arg);
+typedef int (*child_task_fn)(const void *arg);
 
 /**
  * @brief Печатает имя процесса, его pid и ppid.
@@ -22,7 +22,7 @@ void print_process_ids(const char *process_name);
  * @param arg  Аргумент, передаваемый в task.
  * @return pid потомка в родителе или -1 при ошибке fork или если task == NULL.
  */
-pid_t spawn_child(child_task_fn task, void *arg);
+pid_t spawn_child(child_task_fn task, const void *arg);
 
 /**
  * @brief Ждёт завершения дочернего процесса и возвращает его статус.

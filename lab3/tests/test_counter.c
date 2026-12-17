@@ -11,8 +11,7 @@ static int test_locked_modes_give_exact_result(void)
 {
     const sync_mode_t modes[] = {SYNC_MUTEX, SYNC_SPINLOCK, SYNC_RWLOCK};
     for (size_t i = 0; i < sizeof(modes) / sizeof(modes[0]); i++) {
-        CHECK(run_counter_threads(modes[i], TEST_THREADS, TEST_ITERATIONS) ==
-              TEST_THREADS * TEST_ITERATIONS);
+        CHECK(run_counter_threads(modes[i], TEST_THREADS, TEST_ITERATIONS) == TEST_THREADS * TEST_ITERATIONS);
     }
     return 0;
 }

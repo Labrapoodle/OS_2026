@@ -9,7 +9,7 @@
  * @param arg Имя процесса (const char *).
  * @return EXIT_SUCCESS.
  */
-static int leaf_task(void *arg)
+static int leaf_task(const void *arg)
 {
     print_process_ids(arg);
     return EXIT_SUCCESS;
@@ -20,7 +20,7 @@ static int leaf_task(void *arg)
  * @param arg Имя процесса (const char *).
  * @return 0, если оба потомка завершились успешно, иначе 1.
  */
-static int process1_task(void *arg)
+static int process1_task(const void *arg)
 {
     print_process_ids(arg);
     pid_t children[PROCESS1_CHILDREN];
@@ -34,7 +34,7 @@ static int process1_task(void *arg)
  * @param arg Имя процесса (const char *).
  * @return 0, если потомок завершился успешно, иначе 1.
  */
-static int process2_task(void *arg)
+static int process2_task(const void *arg)
 {
     print_process_ids(arg);
     pid_t child = spawn_child(leaf_task, "process5");

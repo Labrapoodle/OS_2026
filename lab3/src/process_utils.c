@@ -10,7 +10,7 @@ void print_process_ids(const char *process_name)
     fflush(stdout);
 }
 
-pid_t spawn_child(child_task_fn task, void *arg)
+pid_t spawn_child(child_task_fn task, const void *arg)
 {
     if (task == NULL) {
         return -1;

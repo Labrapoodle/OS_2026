@@ -30,9 +30,9 @@ size_t split_command_line(char *line, char **argv, size_t max_args)
  * @param arg NULL-терминированный массив argv (char **).
  * @return EXEC_FAILED_EXIT_CODE, если execvp не удался.
  */
-static int exec_task(void *arg)
+static int exec_task(const void *arg)
 {
-    char **argv = arg;
+    char *const *argv = arg;
     execvp(argv[0], argv);
     perror(argv[0]);
     return EXEC_FAILED_EXIT_CODE;
