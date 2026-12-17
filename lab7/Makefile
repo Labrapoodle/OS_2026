@@ -51,3 +51,5 @@ format-check:
 clean:
 	rm -rf $(BUILD_DIR)
 	$(MAKE) -C $(KDIR) M=$(PWD)/$(SRC_DIR) clean 2>/dev/null || true
+	rm -f $(SRC_DIR)/*.ko $(SRC_DIR)/*.o $(SRC_DIR)/*.mod $(SRC_DIR)/*.mod.c \
+		$(SRC_DIR)/Module.symvers $(SRC_DIR)/modules.order $(SRC_DIR)/.*.cmd

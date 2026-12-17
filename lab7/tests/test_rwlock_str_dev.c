@@ -37,7 +37,9 @@ static void test_edge_cases(void)
     char long_input[STR_DEV_BUF_SIZE + 50U];
     size_t len;
 
-    memset(long_input, 'a', sizeof(long_input));
+    for (size_t i = 0U; i < sizeof(long_input); ++i) {
+        long_input[i] = 'a';
+    }
     len = str_dev_format_buffer(buf, long_input, sizeof(long_input));
     assert(len == STR_DEV_MAX_LEN);
     assert(buf[STR_DEV_MAX_LEN] == '\0');

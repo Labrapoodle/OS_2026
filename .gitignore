@@ -1,1 +1,10 @@
 build/
+
+
+*.ko
+*.mod
+*.mod.c
+*.o
+.*.cmd
+Module.symvers
+modules.order

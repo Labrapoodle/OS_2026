@@ -1,12 +1,18 @@
 /**
  * @file rwlock_str_dev.h
- * @brief Общие константы и интерфейс буфера строки для символьного устройства.
+ * @brief Общие константы и логика буфера строки для символьного устройства.
  */
 
 #ifndef RWLOCK_STR_DEV_H
 #define RWLOCK_STR_DEV_H
 
+#ifdef __KERNEL__
+#include <linux/string.h>
 #include <linux/types.h>
+#else
+#include <stddef.h>
+#include <string.h>
+#endif
 
 /** Максимальная длина хранимой строки (без учёта завершающего нуля). */
 #define STR_DEV_MAX_LEN 255U
@@ -18,12 +24,32 @@
 #define STR_DEV_NAME "rwlock_str_dev"
 
 /**
- * @brief Копирует строку во внутренний буфер с безопасным усечением по размеру.
- * @param dst Буфер назначения фиксированного размера STR_DEV_BUF_SIZE.
- * @param src Исходная строка (не обязательно null-terminated, если задан src_len).
- * @param src_len Количество байт для копирования из src.
- * @return Количество полезных байт (без '\0'), записанных в dst.
+ * @brief Формирует строку фиксированного размера во внутреннем буфере.
+ * @param dst Буфер назначения размером не менее STR_DEV_BUF_SIZE байт.
+ * @param src Входные данные.
+ * @param src_len Число байт во входных данных.
+ * @return Длина сохранённой строки в байтах (без '\0') или 0 при некорректном dst.
  */
-size_t str_dev_format_buffer(char *dst, const char *src, size_t src_len);
+static inline size_t str_dev_format_buffer(char *dst, const char *src, size_t src_len)
+{
+    size_t copy_len;
+
+    if (!dst) {
+        return 0U;
+    }
+
+    if (!src || src_len == 0U) {
+        dst[0] = '\0';
+        return 0U;
+    }
+
+    copy_len = (src_len > STR_DEV_MAX_LEN) ? STR_DEV_MAX_LEN : src_len;
+    for (size_t i = 0U; i < copy_len; ++i) {
+        dst[i] = src[i];
+    }
+    dst[copy_len] = '\0';
+
+    return copy_len;
+}
 
 #endif /* RWLOCK_STR_DEV_H */

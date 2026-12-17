@@ -28,34 +28,6 @@ static char stored_str[STR_DEV_BUF_SIZE] = "initial";
 static size_t stored_len = 7U;
 
 /**
- * @brief Формирует строку фиксированного размера во внутреннем буфере.
- * @param dst Буфер назначения размером не менее STR_DEV_BUF_SIZE байт.
- * @param src Входные данные.
- * @param src_len Число байт во входных данных.
- * @return Длина сохранённой строки в байтах (без '\0').
- * @note При src_len > STR_DEV_MAX_LEN лишние байты отбрасываются.
- */
-size_t str_dev_format_buffer(char *dst, const char *src, size_t src_len)
-{
-    size_t copy_len;
-
-    if (!dst) {
-        return 0U;
-    }
-
-    if (!src || src_len == 0U) {
-        dst[0] = '\0';
-        return 0U;
-    }
-
-    copy_len = (src_len > STR_DEV_MAX_LEN) ? STR_DEV_MAX_LEN : src_len;
-    memcpy(dst, src, copy_len);
-    dst[copy_len] = '\0';
-
-    return copy_len;
-}
-
-/**
  * @brief Обработчик открытия символьного устройства.
  * @param inode Указатель на inode устройства.
  * @param file Указатель на структуру открытого файла.
@@ -88,7 +60,7 @@ static int str_dev_release(struct inode *inode, struct file *file)
  * @param count Максимальное число байт для чтения.
  * @param offset Текущее смещение чтения в файле.
  * @return Число прочитанных байт, 0 при достижении конца строки или отрицательный код ошибки.
- * @return -EFAULT при ошибке копирования в пользовательское пространство.
+ * @return -EINVAL при некорректном offset, -EFAULT при ошибке копирования в user space.
  */
 static ssize_t str_dev_read(struct file *file, char __user *user_buf, size_t count, loff_t *offset)
 {
@@ -101,6 +73,10 @@ static ssize_t str_dev_read(struct file *file, char __user *user_buf, size_t cou
 
     if (!offset || *offset < 0) {
         return -EINVAL;
+    }
+
+    if (count > 0U && !user_buf) {
+        return -EFAULT;
     }
 
     read_lock(&str_lock);
