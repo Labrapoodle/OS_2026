@@ -7,9 +7,9 @@
 
 /** Результат чтения строки пользователя. */
 typedef enum {
-    LINE_READ_OK,      /**< Строка прочитана полностью. */
-    LINE_READ_EOF,     /**< Ввод закончился. */
-    LINE_READ_TOO_LONG /**< Строка не помещается в буфер и была отброшена до конца. */
+    LINE_READ_OK,       /**< Строка прочитана полностью. */
+    LINE_READ_EOF,      /**< Ввод закончился. */
+    LINE_READ_TOO_LONG, /**< Строка не помещается в буфер и была отброшена до конца. */
 } line_read_status_t;
 
 /** Что делать сессии после обработки одного хода. */
@@ -18,7 +18,7 @@ typedef enum {
     STEP_SWITCH_TURN,      /**< Передать ход собеседнику. */
     STEP_FINISH_OK,        /**< Завершить сессию штатно. */
     STEP_FINISH_PEER_LOST, /**< Завершить: собеседник пропал. */
-    STEP_FINISH_ERROR      /**< Завершить: ошибка. */
+    STEP_FINISH_ERROR,     /**< Завершить: ошибка. */
 } session_step_t;
 
 /**
@@ -169,7 +169,7 @@ chat_session_result_t chat_session_run(const chat_session_config_t *config, FILE
         case STEP_STAY:
             break;
         case STEP_SWITCH_TURN:
-            own_turn = !own_turn;
+            own_turn = (bool)!own_turn;
             break;
         case STEP_FINISH_OK:
             return CHAT_SESSION_OK;

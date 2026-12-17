@@ -1,5 +1,5 @@
 CC ?= gcc
-CFLAGS = -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Wpedantic -Werror -O2 -g
+CFLAGS = -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Wpedantic -Werror -O2 -g -D_GNU_SOURCE
 LDLIBS = -lrt
 
 SRC_DIR = src

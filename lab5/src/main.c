@@ -40,6 +40,7 @@ static bool is_child_alive(void *context)
  * @param context Указатель на pid_t исходного родителя.
  * @return true, если родитель прежний.
  */
+// cppcheck-suppress constParameterCallback
 static bool is_parent_alive(void *context)
 {
     const pid_t *original_parent_pid = context;
