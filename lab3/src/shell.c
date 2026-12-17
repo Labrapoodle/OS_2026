@@ -32,7 +32,7 @@ size_t split_command_line(char *line, char **argv, size_t max_args)
  */
 static int exec_task(const void *arg)
 {
-    char *const *argv = arg;
+    char *const *argv = (char *const *)arg;
     execvp(argv[0], argv);
     perror(argv[0]);
     return EXEC_FAILED_EXIT_CODE;
@@ -43,6 +43,6 @@ int run_command(char **argv)
     if (argv == NULL || argv[0] == NULL) {
         return -1;
     }
-    pid_t child_pid = spawn_child(exec_task, argv);
+    pid_t child_pid = spawn_child(exec_task, (const void *)argv);
     return wait_for_child(child_pid);
 }

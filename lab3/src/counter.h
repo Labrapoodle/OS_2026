@@ -6,7 +6,7 @@ typedef enum {
     SYNC_NONE,     /**< без защиты (гонка данных) */
     SYNC_MUTEX,    /**< pthread_mutex */
     SYNC_SPINLOCK, /**< pthread_spin_lock */
-    SYNC_RWLOCK    /**< pthread_rwlock (блокировка на запись) */
+    SYNC_RWLOCK,   /**< pthread_rwlock (блокировка на запись) */
 } sync_mode_t;
 
 /**
