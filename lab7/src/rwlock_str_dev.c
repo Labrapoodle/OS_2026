@@ -210,8 +210,7 @@ static int __init str_dev_init(void)
         return err;
     }
 
-    pr_info("%s: registered (major=%d, minor=%d)\n",
-            STR_DEV_NAME, MAJOR(dev_number), MINOR(dev_number));
+    pr_info("%s: registered (major=%d, minor=%d)\n", STR_DEV_NAME, MAJOR(dev_number), MINOR(dev_number));
     return 0;
 }
 

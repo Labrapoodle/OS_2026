@@ -19,8 +19,12 @@ obj-m += rwlock_str_dev.o
 
 build:
 	@mkdir -p $(BUILD_DIR)
-	$(MAKE) -C $(KDIR) M=$(PWD)/$(SRC_DIR) modules
-	@cp $(SRC_DIR)/*.ko $(BUILD_DIR)/ 2>/dev/null || true
+	@if [ -f "$(KDIR)/Makefile" ]; then \
+		$(MAKE) -C $(KDIR) M=$(PWD)/$(SRC_DIR) LLVM=1 modules && \
+		cp $(SRC_DIR)/*.ko $(BUILD_DIR)/; \
+	else \
+		echo "Kernel headers not found at $(KDIR), skipping .ko build"; \
+	fi
 
 test: $(TEST_BINARIES)
 	@for test_binary in $^; do \
