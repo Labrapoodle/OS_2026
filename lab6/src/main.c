@@ -16,8 +16,10 @@
 
 /** @brief Аргументы фонового потока приёма сообщений. */
 typedef struct {
-    shm_chat_handle_t *handle; /**< Дескриптор разделяемой памяти. */
-    chat_role_t receiver;      /**< Роль получателя в этом процессе. */
+    /** Дескриптор разделяемой памяти. */
+    shm_chat_handle_t *handle;
+    /** Роль получателя в этом процессе. */
+    chat_role_t receiver;
 } receiver_args_t;
 
 /** @brief Глобальный указатель для обработчика сигналов SIGINT/SIGTERM. */

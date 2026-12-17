@@ -14,9 +14,12 @@
 
 /** Итог работы сессии чата. */
 typedef enum {
-    CHAT_SESSION_OK = 0,        /**< Чат завершён штатно (нами или собеседником). */
-    CHAT_SESSION_PEER_LOST = 1, /**< Собеседник завершился, не попрощавшись. */
-    CHAT_SESSION_ERROR = 2,     /**< Ошибка очереди или неверная конфигурация. */
+    /** Чат завершён штатно (нами или собеседником). */
+    CHAT_SESSION_OK = 0,
+    /** Собеседник завершился, не попрощавшись. */
+    CHAT_SESSION_PEER_LOST = 1,
+    /** Ошибка очереди или неверная конфигурация. */
+    CHAT_SESSION_ERROR = 2,
 } chat_session_result_t;
 
 /**
@@ -27,13 +30,20 @@ typedef bool (*chat_peer_alive_fn)(void *context);
 
 /** Параметры одного участника чата. */
 typedef struct {
-    const char *own_label;            /**< Имя этого участника в выводе (например, "parent"). */
-    const char *peer_label;           /**< Имя собеседника в выводе. */
-    mqd_t incoming_queue;             /**< Очередь, из которой читаем сообщения собеседника. */
-    mqd_t outgoing_queue;             /**< Очередь, в которую пишем свои сообщения. */
-    bool speaks_first;                /**< true - участник говорит первым. */
-    chat_peer_alive_fn is_peer_alive; /**< Проверка живости собеседника; NULL - считать живым. */
-    void *peer_context;               /**< Контекст для is_peer_alive. */
+    /** Имя этого участника в выводе (например, "parent"). */
+    const char *own_label;
+    /** Имя собеседника в выводе. */
+    const char *peer_label;
+    /** Очередь, из которой читаем сообщения собеседника. */
+    mqd_t incoming_queue;
+    /** Очередь, в которую пишем свои сообщения. */
+    mqd_t outgoing_queue;
+    /** true - участник говорит первым. */
+    bool speaks_first;
+    /** Проверка живости собеседника; NULL - считать живым. */
+    chat_peer_alive_fn is_peer_alive;
+    /** Контекст для is_peer_alive. */
+    void *peer_context;
 } chat_session_config_t;
 
 /**

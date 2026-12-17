@@ -11,21 +11,28 @@
 
 /** Вид сообщения, передаваемого по очереди. */
 typedef enum {
-    CHAT_MESSAGE_TEXT = 0, /**< Обычное текстовое сообщение. */
-    CHAT_MESSAGE_QUIT = 1, /**< Сигнал о том, что собеседник покидает чат. */
+    /** Обычное текстовое сообщение. */
+    CHAT_MESSAGE_TEXT = 0,
+    /** Сигнал о том, что собеседник покидает чат. */
+    CHAT_MESSAGE_QUIT = 1,
 } chat_message_kind_t;
 
 /** Сообщение чата фиксированного размера (так его принимает mq_receive). */
 typedef struct {
-    chat_message_kind_t kind;        /**< Вид сообщения. */
-    char text[CHAT_MAX_TEXT_LENGTH]; /**< Текст в кодировке UTF-8, заканчивается нулём. */
+    /** Вид сообщения. */
+    chat_message_kind_t kind;
+    /** Текст в кодировке UTF-8, заканчивается нулём. */
+    char text[CHAT_MAX_TEXT_LENGTH];
 } chat_message_t;
 
 /** Результат операций отправки и приёма. */
 typedef enum {
-    CHAT_QUEUE_OK = 0,      /**< Операция выполнена. */
-    CHAT_QUEUE_TIMEOUT = 1, /**< За отведённое время сообщение не пришло. */
-    CHAT_QUEUE_ERROR = -1,  /**< Системная ошибка или неверные аргументы. */
+    /** Операция выполнена. */
+    CHAT_QUEUE_OK = 0,
+    /** За отведённое время сообщение не пришло. */
+    CHAT_QUEUE_TIMEOUT = 1,
+    /** Системная ошибка или неверные аргументы. */
+    CHAT_QUEUE_ERROR = -1,
 } chat_queue_status_t;
 
 /**
