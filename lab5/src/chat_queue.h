@@ -17,15 +17,15 @@ typedef enum {
 
 /** Сообщение чата фиксированного размера (так его принимает mq_receive). */
 typedef struct {
-    chat_message_kind_t kind;          /**< Вид сообщения. */
-    char text[CHAT_MAX_TEXT_LENGTH];   /**< Текст в кодировке UTF-8, заканчивается нулём. */
+    chat_message_kind_t kind;        /**< Вид сообщения. */
+    char text[CHAT_MAX_TEXT_LENGTH]; /**< Текст в кодировке UTF-8, заканчивается нулём. */
 } chat_message_t;
 
 /** Результат операций отправки и приёма. */
 typedef enum {
-    CHAT_QUEUE_OK = 0,       /**< Операция выполнена. */
-    CHAT_QUEUE_TIMEOUT = 1,  /**< За отведённое время сообщение не пришло. */
-    CHAT_QUEUE_ERROR = -1    /**< Системная ошибка или неверные аргументы. */
+    CHAT_QUEUE_OK = 0,      /**< Операция выполнена. */
+    CHAT_QUEUE_TIMEOUT = 1, /**< За отведённое время сообщение не пришло. */
+    CHAT_QUEUE_ERROR = -1   /**< Системная ошибка или неверные аргументы. */
 } chat_queue_status_t;
 
 /**

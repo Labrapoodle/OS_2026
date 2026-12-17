@@ -5,12 +5,12 @@
 #include <stdlib.h>
 
 /** Проверяет условие; при нарушении печатает место и завершает тест с ошибкой. */
-#define CHECK(condition)                                                                   \
-    do {                                                                                   \
-        if (!(condition)) {                                                                \
-            fprintf(stderr, "%s:%d: не выполнено условие: %s\n", __FILE__, __LINE__, #condition); \
-            exit(EXIT_FAILURE);                                                            \
-        }                                                                                  \
+#define CHECK(condition)                                                                                               \
+    do {                                                                                                               \
+        if (!(condition)) {                                                                                            \
+            fprintf(stderr, "%s:%d: не выполнено условие: %s\n", __FILE__, __LINE__, #condition);                      \
+            exit(EXIT_FAILURE);                                                                                        \
+        }                                                                                                              \
     } while (0)
 
 /** Запускает тестовую функцию и печатает её имя. */
