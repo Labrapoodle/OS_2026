@@ -43,7 +43,10 @@ static inline size_t str_dev_format_buffer(char *dst, const char *src, size_t sr
         return 0U;
     }
 
-    copy_len = (src_len > STR_DEV_MAX_LEN) ? STR_DEV_MAX_LEN : src_len;
+    copy_len = src_len;
+    if (copy_len > STR_DEV_MAX_LEN) {
+        copy_len = STR_DEV_MAX_LEN;
+    }
     for (size_t i = 0U; i < copy_len; ++i) {
         dst[i] = src[i];
     }

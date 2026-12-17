@@ -121,7 +121,10 @@ static ssize_t str_dev_write(struct file *file, const char __user *user_buf, siz
         return -EFAULT;
     }
 
-    copy_len = (count > STR_DEV_MAX_LEN) ? STR_DEV_MAX_LEN : count;
+    copy_len = count;
+    if (copy_len > STR_DEV_MAX_LEN) {
+        copy_len = STR_DEV_MAX_LEN;
+    }
     if (copy_len > 0U && copy_from_user(incoming, user_buf, copy_len) != 0) {
         return -EFAULT;
     }

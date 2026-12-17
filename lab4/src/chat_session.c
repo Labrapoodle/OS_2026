@@ -66,16 +66,20 @@ static turn_result run_peer_turn(const chat_session *session)
     return TURN_DONE;
 }
 
+/** Чей сейчас ход в диалоге. */
+typedef enum {
+    /** Ход собеседника: ждём сообщение из канала. */
+    TURN_OWNER_PEER,
+    /** Ход пользователя: читаем строку с клавиатуры. */
+    TURN_OWNER_USER,
+} turn_owner;
+
 int chat_session_run(const chat_session *session, bool speaks_first)
 {
-    turn_result (*const turns[2])(const chat_session *) = {
-        run_peer_turn,
-        run_own_turn,
-    };
-    size_t turn_index = speaks_first ? 1U : 0U;
+    turn_owner owner = speaks_first ? TURN_OWNER_USER : TURN_OWNER_PEER;
 
     for (;;) {
-        turn_result result = turns[turn_index](session);
+        turn_result result = (owner == TURN_OWNER_USER) ? run_own_turn(session) : run_peer_turn(session);
         if (result == TURN_FINISHED) {
             return 0;
         }
@@ -83,7 +87,7 @@ int chat_session_run(const chat_session *session, bool speaks_first)
             return -1;
         }
         if (result == TURN_DONE) {
-            turn_index = 1U - turn_index;
+            owner = (owner == TURN_OWNER_USER) ? TURN_OWNER_PEER : TURN_OWNER_USER;
         }
     }
 }
