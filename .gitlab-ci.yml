@@ -1,10 +1,19 @@
 image: pcr.csc.sibsutis.ru/docker.io/gcc:13
 
 stages:
+  - check-format
   - build
   - lint
   - test
 
+.check-format:
+  stage: check-format
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq clang-format
+  script:
+    - cd "$LAB_DIR"
+    - make format-check
 
 .build:
   stage: build
@@ -39,6 +48,9 @@ stages:
     - changes:
         - lab5/**/*
         - .gitlab-ci.yml
+
+lab5:check-format:
+  extends: [.check-format, .lab5]
 
 lab5:build:
   extends: [.build, .lab5]
