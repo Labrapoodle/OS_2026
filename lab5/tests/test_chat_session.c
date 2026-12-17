@@ -1,4 +1,3 @@
-#define _GNU_SOURCE
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
@@ -7,7 +6,6 @@
 
 #include "chat_session.h"
 #include "test_support.h"
-
 #define QUEUE_NAME_SIZE 64
 #define RECEIVE_TIMEOUT_MS 100
 #define TEST_WATCHDOG_SECONDS 20
