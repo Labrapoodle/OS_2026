@@ -82,3 +82,25 @@ lab6:lint:
 lab6:test:
   extends: [.test, .lab6]
 
+.lab7:
+  variables:
+    LAB_DIR: lab7
+  rules:
+    - changes:
+        - lab7/**/*
+        - .gitlab-ci.yml
+
+lab7:check-format:
+  extends: [.check-format, .lab7]
+
+lab7:build:
+  extends: [.build, .lab7]
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq make linux-headers-$(uname -r) || true
+
+lab7:lint:
+  extends: [.lint, .lab7]
+
+lab7:test:
+  extends: [.test, .lab7]
