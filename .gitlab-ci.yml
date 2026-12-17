@@ -40,6 +40,26 @@ stages:
     - cd "$LAB_DIR"
     - make test
 
+.lab3:
+  variables:
+    LAB_DIR: lab3
+  rules:
+    - changes:
+        - lab3/**/*
+        - .gitlab-ci.yml
+
+lab3:check-format:
+  extends: [.check-format, .lab3]
+
+lab3:build:
+  extends: [.build, .lab3]
+
+lab3:lint:
+  extends: [.lint, .lab3]
+
+lab3:test:
+  extends: [.test, .lab3]
+
 
 .lab5:
   variables:
