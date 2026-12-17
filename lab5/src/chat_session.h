@@ -27,13 +27,13 @@ typedef bool (*chat_peer_alive_fn)(void *context);
 
 /** Параметры одного участника чата. */
 typedef struct {
-    const char *own_label;              /**< Имя этого участника в выводе (например, "parent"). */
-    const char *peer_label;             /**< Имя собеседника в выводе. */
-    mqd_t incoming_queue;               /**< Очередь, из которой читаем сообщения собеседника. */
-    mqd_t outgoing_queue;               /**< Очередь, в которую пишем свои сообщения. */
-    bool speaks_first;                  /**< true - участник говорит первым. */
-    chat_peer_alive_fn is_peer_alive;   /**< Проверка живости собеседника; NULL - считать живым. */
-    void *peer_context;                 /**< Контекст для is_peer_alive. */
+    const char *own_label;            /**< Имя этого участника в выводе (например, "parent"). */
+    const char *peer_label;           /**< Имя собеседника в выводе. */
+    mqd_t incoming_queue;             /**< Очередь, из которой читаем сообщения собеседника. */
+    mqd_t outgoing_queue;             /**< Очередь, в которую пишем свои сообщения. */
+    bool speaks_first;                /**< true - участник говорит первым. */
+    chat_peer_alive_fn is_peer_alive; /**< Проверка живости собеседника; NULL - считать живым. */
+    void *peer_context;               /**< Контекст для is_peer_alive. */
 } chat_session_config_t;
 
 /**

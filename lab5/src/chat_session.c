@@ -7,18 +7,18 @@
 
 /** Результат чтения строки пользователя. */
 typedef enum {
-    LINE_READ_OK,       /**< Строка прочитана полностью. */
-    LINE_READ_EOF,      /**< Ввод закончился. */
-    LINE_READ_TOO_LONG  /**< Строка не помещается в буфер и была отброшена до конца. */
+    LINE_READ_OK,      /**< Строка прочитана полностью. */
+    LINE_READ_EOF,     /**< Ввод закончился. */
+    LINE_READ_TOO_LONG /**< Строка не помещается в буфер и была отброшена до конца. */
 } line_read_status_t;
 
 /** Что делать сессии после обработки одного хода. */
 typedef enum {
-    STEP_STAY,              /**< Остаться в том же ходе (например, пустая строка). */
-    STEP_SWITCH_TURN,       /**< Передать ход собеседнику. */
-    STEP_FINISH_OK,         /**< Завершить сессию штатно. */
-    STEP_FINISH_PEER_LOST,  /**< Завершить: собеседник пропал. */
-    STEP_FINISH_ERROR       /**< Завершить: ошибка. */
+    STEP_STAY,             /**< Остаться в том же ходе (например, пустая строка). */
+    STEP_SWITCH_TURN,      /**< Передать ход собеседнику. */
+    STEP_FINISH_OK,        /**< Завершить сессию штатно. */
+    STEP_FINISH_PEER_LOST, /**< Завершить: собеседник пропал. */
+    STEP_FINISH_ERROR      /**< Завершить: ошибка. */
 } session_step_t;
 
 /**
@@ -162,8 +162,8 @@ chat_session_result_t chat_session_run(const chat_session_config_t *config, FILE
     bool peer_gone = false;
 
     for (;;) {
-        session_step_t step = own_turn ? run_own_turn(config, input, output)
-                                       : run_peer_turn(config, output, &peer_gone);
+        session_step_t step =
+            own_turn ? run_own_turn(config, input, output) : run_peer_turn(config, output, &peer_gone);
         fflush(output);
         switch (step) {
         case STEP_STAY:
