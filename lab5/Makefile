@@ -13,7 +13,9 @@ HEADERS = $(wildcard $(SRC_DIR)/*.h $(TEST_DIR)/*.h)
 TEST_SOURCES = $(wildcard $(TEST_DIR)/test_*.c)
 TEST_BINARIES = $(patsubst $(TEST_DIR)/%.c,$(BUILD_DIR)/%,$(TEST_SOURCES))
 
-.PHONY: build test lint clean
+FORMAT_FILES = $(wildcard $(SRC_DIR)/*.c $(SRC_DIR)/*.h $(TEST_DIR)/*.c $(TEST_DIR)/*.h)
+
+.PHONY: build test lint format format-check clean 
 
 build: $(APP)
 
@@ -36,6 +38,11 @@ lint:
 		--error-exitcode=1 --inline-suppr --suppress=missingIncludeSystem \
 		-I$(SRC_DIR) -I$(TEST_DIR) $(SRC_DIR) $(TEST_DIR)
 	clang-tidy $(ALL_SOURCES) $(TEST_SOURCES) -- $(CFLAGS) -I$(SRC_DIR) -I$(TEST_DIR)
+format:
+	clang-format -i $(FORMAT_FILES)
+
+format-check:
+	clang-format --dry-run --Werror $(FORMAT_FILES)
 
 clean:
 	rm -rf $(BUILD_DIR)
