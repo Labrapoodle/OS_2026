@@ -61,6 +61,26 @@ lab3:test:
   extends: [.test, .lab3]
 
 
+.lab4:
+  variables:
+    LAB_DIR: lab4
+  rules:
+    - changes:
+        - lab4/**/*
+        - .gitlab-ci.yml
+
+lab4:check-format:
+  extends: [.check-format, .lab4]
+
+lab4:build:
+  extends: [.build, .lab4]
+
+lab4:lint:
+  extends: [.lint, .lab4]
+
+lab4:test:
+  extends: [.test, .lab4]
+
 .lab5:
   variables:
     LAB_DIR: lab5
