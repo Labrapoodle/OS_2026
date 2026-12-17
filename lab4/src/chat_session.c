@@ -9,22 +9,22 @@ typedef enum {
     TURN_DONE,     /**< Ход выполнен, очередь переходит дальше. */
     TURN_REPEAT,   /**< Ход не состоялся (пустая строка), повторить. */
     TURN_FINISHED, /**< Диалог завершён штатно. */
-    TURN_FAILED    /**< Произошла ошибка. */
-} TurnResult;
+    TURN_FAILED,   /**< Произошла ошибка. */
+} turn_result;
 
 /**
  * @brief Выполняет ход пользователя: читает строку и отправляет её.
  * @param session Параметры участника.
  * @return Результат хода.
  */
-static TurnResult run_own_turn(const ChatSession *session)
+static turn_result run_own_turn(const chat_session *session)
 {
     char line[CHAT_MESSAGE_MAX_LENGTH + 1];
 
     fprintf(session->output, "%s> ", session->own_name);
     fflush(session->output);
 
-    ChatReceiveStatus status = chat_message_receive(session->input_fd, line, sizeof line);
+    chat_receive_status status = chat_message_receive(session->input_fd, line, sizeof line);
     if (status == CHAT_RECEIVE_ERROR) {
         return TURN_FAILED;
     }
@@ -46,11 +46,11 @@ static TurnResult run_own_turn(const ChatSession *session)
  * @param session Параметры участника.
  * @return Результат хода.
  */
-static TurnResult run_peer_turn(const ChatSession *session)
+static turn_result run_peer_turn(const chat_session *session)
 {
     char message[CHAT_MESSAGE_MAX_LENGTH + 1];
 
-    ChatReceiveStatus status = chat_message_receive(session->incoming_fd, message, sizeof message);
+    chat_receive_status status = chat_message_receive(session->incoming_fd, message, sizeof message);
     if (status == CHAT_RECEIVE_ERROR) {
         return TURN_FAILED;
     }
@@ -62,11 +62,16 @@ static TurnResult run_peer_turn(const ChatSession *session)
     return TURN_DONE;
 }
 
-int chat_session_run(const ChatSession *session, bool speaks_first)
+int chat_session_run(const chat_session *session, bool speaks_first)
 {
-    bool is_own_turn = speaks_first;
+    turn_result (*const turns[2])(const chat_session *) = {
+        run_peer_turn,
+        run_own_turn,
+    };
+    size_t turn_index = speaks_first ? 1U : 0U;
+
     for (;;) {
-        TurnResult result = is_own_turn ? run_own_turn(session) : run_peer_turn(session);
+        turn_result result = turns[turn_index](session);
         if (result == TURN_FINISHED) {
             return 0;
         }
@@ -74,7 +79,7 @@ int chat_session_run(const ChatSession *session, bool speaks_first)
             return -1;
         }
         if (result == TURN_DONE) {
-            is_own_turn = !is_own_turn;
+            turn_index = 1U - turn_index;
         }
     }
 }

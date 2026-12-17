@@ -15,7 +15,7 @@ typedef struct {
     FILE *output;          /**< Куда выводятся приглашение и сообщения. */
     const char *own_name;  /**< Имя этого участника для приглашения. */
     const char *peer_name; /**< Имя собеседника для вывода сообщений. */
-} ChatSession;
+} chat_session;
 
 /**
  * @brief Запускает диалог участника: ходы чередуются с собеседником.
@@ -28,6 +28,6 @@ typedef struct {
  * @param speaks_first true, если участник ходит первым.
  * @return 0 при штатном завершении, -1 при ошибке чтения/отправки.
  */
-int chat_session_run(const ChatSession *session, bool speaks_first);
+int chat_session_run(const chat_session *session, bool speaks_first);
 
 #endif

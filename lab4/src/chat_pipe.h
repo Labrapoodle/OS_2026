@@ -10,21 +10,21 @@
 typedef struct {
     int parent_to_child[2]; /**< [0] - чтение потомком, [1] - запись родителем. */
     int child_to_parent[2]; /**< [0] - чтение родителем, [1] - запись потомком. */
-} ChatPipes;
+} chat_pipes;
 
 /** Результат чтения сообщения из канала. */
 typedef enum {
     CHAT_RECEIVE_MESSAGE, /**< Сообщение прочитано. */
     CHAT_RECEIVE_CLOSED,  /**< Записывающий конец закрыт, данных больше нет. */
-    CHAT_RECEIVE_ERROR    /**< Ошибка чтения, причина в errno. */
-} ChatReceiveStatus;
+    CHAT_RECEIVE_ERROR,   /**< Ошибка чтения, причина в errno. */
+} chat_receive_status;
 
 /**
  * @brief Создаёт оба канала для обмена между родителем и потомком.
  * @param pipes Структура для дескрипторов (не NULL).
  * @return 0 при успехе, -1 при ошибке (errno установлен, ничего не открыто).
  */
-int chat_pipes_create(ChatPipes *pipes);
+int chat_pipes_create(chat_pipes *pipes);
 
 /**
  * @brief Отправляет одно сообщение в канал.
@@ -47,6 +47,6 @@ int chat_message_send(int write_fd, const char *text);
  * @return CHAT_RECEIVE_MESSAGE, CHAT_RECEIVE_CLOSED при закрытом канале или
  *         CHAT_RECEIVE_ERROR при ошибке (EINVAL при неверных аргументах).
  */
-ChatReceiveStatus chat_message_receive(int read_fd, char *buffer, size_t capacity);
+chat_receive_status chat_message_receive(int read_fd, char *buffer, size_t capacity);
 
 #endif

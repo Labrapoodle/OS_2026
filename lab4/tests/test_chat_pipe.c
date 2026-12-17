@@ -20,7 +20,7 @@ static void write_raw(int fd, const char *text)
 /** @brief Проверяет, что оба канала созданы и передают сообщения. */
 static void test_pipes_create_opens_working_channels(void)
 {
-    ChatPipes pipes;
+    chat_pipes pipes;
     char buffer[CHAT_MESSAGE_MAX_LENGTH + 1];
 
     CHECK(chat_pipes_create(&pipes) == 0);

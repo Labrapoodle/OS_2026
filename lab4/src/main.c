@@ -12,13 +12,14 @@
  * @param pipes Каналы, созданные родителем до fork.
  * @return EXIT_SUCCESS или EXIT_FAILURE.
  */
-static int run_child(const ChatPipes *pipes)
+static int run_child(const chat_pipes *pipes)
 {
     close(pipes->parent_to_child[1]);
     close(pipes->child_to_parent[0]);
 
-    ChatSession session = {STDIN_FILENO, pipes->parent_to_child[0], pipes->child_to_parent[1], stdout, "child",
-                           "parent"};
+    chat_session session = {
+        STDIN_FILENO, pipes->parent_to_child[0], pipes->child_to_parent[1], stdout, "child", "parent",
+    };
     int result = chat_session_run(&session, false);
 
     close(pipes->parent_to_child[0]);
@@ -32,13 +33,14 @@ static int run_child(const ChatPipes *pipes)
  * @param child Идентификатор процесса-потомка.
  * @return EXIT_SUCCESS или EXIT_FAILURE.
  */
-static int run_parent(const ChatPipes *pipes, pid_t child)
+static int run_parent(const chat_pipes *pipes, pid_t child)
 {
     close(pipes->parent_to_child[0]);
     close(pipes->child_to_parent[1]);
 
-    ChatSession session = {STDIN_FILENO, pipes->child_to_parent[0], pipes->parent_to_child[1], stdout, "parent",
-                           "child"};
+    chat_session session = {
+        STDIN_FILENO, pipes->child_to_parent[0], pipes->parent_to_child[1], stdout, "parent", "child",
+    };
     int result = chat_session_run(&session, true);
 
     close(pipes->child_to_parent[0]);
@@ -60,7 +62,7 @@ int main(void)
 {
     signal(SIGPIPE, SIG_IGN);
 
-    ChatPipes pipes;
+    chat_pipes pipes;
     if (chat_pipes_create(&pipes) != 0) {
         perror("pipe");
         return EXIT_FAILURE;

@@ -1,10 +1,11 @@
 #include "chat_pipe.h"
 
 #include <errno.h>
+#include <stdio.h>
 #include <string.h>
 #include <unistd.h>
 
-int chat_pipes_create(ChatPipes *pipes)
+int chat_pipes_create(chat_pipes *pipes)
 {
     if (pipes == NULL) {
         errno = EINVAL;
@@ -58,13 +59,15 @@ int chat_message_send(int write_fd, const char *text)
         errno = EMSGSIZE;
         return -1;
     }
-    char frame[CHAT_MESSAGE_MAX_LENGTH + 1];
-    memcpy(frame, text, length);
-    frame[length] = '\n';
-    return write_all(write_fd, frame, length + 1);
+    char frame[CHAT_MESSAGE_MAX_LENGTH + 2];
+    int frame_length = snprintf(frame, sizeof frame, "%s\n", text);
+    if (frame_length < 0) {
+        return -1;
+    }
+    return write_all(write_fd, frame, (size_t)frame_length);
 }
 
-ChatReceiveStatus chat_message_receive(int read_fd, char *buffer, size_t capacity)
+chat_receive_status chat_message_receive(int read_fd, char *buffer, size_t capacity)
 {
     if (buffer == NULL || capacity == 0) {
         errno = EINVAL;
